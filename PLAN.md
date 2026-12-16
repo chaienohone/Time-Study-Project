@@ -1,0 +1,39 @@
+# PLAN: Time Study Video Analyzer
+
+Thứ tự theo rủi ro (miếng rủi ro nhất làm trước). Mỗi miếng ghi 3 mục: làm gì, kiểm tra thế nào, kết quả mong đợi.
+Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm tay, quay nghiêng) và `S6-1. Cover 2 Tube Heads with Carton Sheets.MOV` (54.9 s).
+
+## A. Plan viết code
+
+| # | Miếng | Làm gì | Kiểm tra | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|---|
+| 1 | Đọc video + xoay + tín hiệu tay | `video.py` (đọc frame + PTS, tự xoay), `track.py` (MediaPipe Pose → tốc độ cổ tay/khuỷu so với vai) | `tests/test_video.py` trên 2 video | PTS tăng đều, S4 tự xoay đúng (người đứng thẳng), pose phát hiện ≥ 80% frame | ☑ |
+| 2 | Ground truth + ứng viên mốc | Tự dựng GT bằng soi từng frame. `candidates.py` sinh ứng viên (cực tiểu tốc độ, đổi hướng) | Recall: với mỗi mốc GT, có ứng viên trong ±0.05 s không | Recall ≥ 90% | ☒ đổi hướng |
+| 3 | Ảnh ghép tổng quan + subagent A1 | `sheets.py`, agent `ts-segmenter` (Sonnet), `schema.py` validator | Chạy subagent trên 2 video. JSON hợp lệ, phủ hết video | Có chu kỳ và thao tác hợp lý (so với tôi tự xem) | ☑ (A1=Opus) |
+| 4 | Ảnh ghép tinh + subagent A2 + snap | `refine.py`, agent `ts-refiner` (Sonnet) | So mốc cuối với GT | ≥ 90% mốc lệch ≤ 0.05 s | ☒ chưa đạt |
+| 5 | Phân loại + NC | `classify.py`, `config/rules.yaml` | `tests/test_classify.py` (ví dụ số cụ thể) | Bảng ánh xạ tất định, NC < 50% chu kỳ | ☑ |
+| 6 | Excel | `excel.py` (khung theo video, cách 1 dòng, công thức phân bổ) + `mockup/mockup.xlsx` | `tests/test_excel.py` đọc lại bằng openpyxl | Đúng cột, công thức `=Duration/N` | ☑ |
+| 7 | Cache + batch + skill | `cli.py` (prep / refine / finalize / export / status), `.claude/skills/time-study/SKILL.md` | Chạy 2 lần trên cùng video | Excel giống hệt (diff ô = 0) | ☑ |
+| 8 | Cài đặt Windows + hướng dẫn | `setup_windows.bat`, `README.md` | Đọc lại từng bước, chạy `cli.py doctor` | Có hướng dẫn ngắn | ☑ |
+
+## B. Plan test
+
+| Mã | Mục SPEC | Test | Cách chạy | Ngưỡng đạt |
+|---|---|---|---|---|
+| T1 | §3 đọc video | PTS đơn điệu tăng, số frame khớp ffprobe | `pytest tests/test_video.py` | 100% |
+| T2 | §6 xoay | S4 → góc xoay được chọn cho pose visibility cao nhất | `pytest tests/test_video.py` | S4 ≠ 0°, S6 = 0° |
+| T3 | §1.2 chính xác | Recall ứng viên so với GT | `python tests/eval_accuracy.py --candidates` | ≥ 90% trong ±0.05 s |
+| T4 | §1.2 chính xác | Mốc cuối so với GT | `python tests/eval_accuracy.py` | ≥ 90% trong ±0.05 s |
+| T5 | §5.1 | Duration = End − Start, làm tròn 2 số | `pytest tests/test_classify.py` | Ví dụ 10.400 → 13.367 = 2.97 |
+| T6 | §5.2–5.4 | Ánh xạ VA/NNVA/NVA, HMH, NC (< 50%) | `pytest tests/test_classify.py` | Đúng mọi case |
+| T7 | §8 Excel | Khung cách 1 dòng, công thức phân bổ | `pytest tests/test_excel.py` | Đúng |
+| T8 | §1.1 consistency | Chạy lại cùng video → final.json và giá trị Excel giống hệt | `pytest tests/test_consistency.py` | 0 khác biệt |
+| T9 | §6 lỗi | File hỏng, fps thấp, JSON sai schema | `pytest tests/test_errors.py` | Báo lỗi rõ, không crash cả batch |
+
+## C. Nhật ký thực hiện (2026-12-16)
+1. **Miếng 1 (đạt):** S4 tự xoay 270°, S6 giữ 0° (chấm điểm theo hướng vai→mũi). Pose phát hiện 84% và 99.7% frame. PTS tăng đều. CPU khoảng 0.7× thời lượng video.
+2. **Miếng 2 (đổi hướng):** cực tiểu tốc độ tay cho 1 ứng viên mỗi 0.12 s (nhiễu pose), nên "recall" vô nghĩa. Crop quanh tay hỏng vì cổ tay ước lượng sai ở góc quay từ sau lưng. Bỏ ứng viên, dùng cửa sổ 15 fps để AI chọn.
+3. **Miếng 3:** Sonnet ×2 cho chu kỳ sai. Thêm biểu đồ chuyển động thì Sonnet lại bịa mẫu đều. Opus cho 5 chu kỳ hợp lý, nên A1 = Opus.
+4. **Miếng 4 (chưa đạt):** T4 0/3 ≤ 0.05 s (lệch 0.13–0.33 s). Xem SPEC §10.
+5. **Miếng 5–7:** `pytest -q tests` 19/19 đạt (T1, T2, T5–T9). Consistency đạt.
+6. **Token thực đo (subagent, gồm ngữ cảnh hệ thống và cache):** khoảng 80k cho A1 và khoảng 70–95k cho A2 mỗi video. Phần ảnh khoảng 6–12k. Phần lớn là ngữ cảnh hệ thống của subagent, được cache nên tốn ít quota hơn token mới.

@@ -1,0 +1,12 @@
+# video & cache (videos contain GPS metadata) – never commit
+input/
+results/
+output/
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.avi
+__pycache__/
+.pytest_cache/
+.venv/

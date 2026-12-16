@@ -1,0 +1,9 @@
+{
+ "video_sha16": "fba8e5a5f11c7a43",
+ "method": "Opus soi frame (15-30 fps) theo định nghĩa SPEC §5.1; KHÔNG phải bấm giờ tay của kỹ sư IE",
+ "boundaries": [
+  {"t": 2.033, "desc": "Đặt ống xong/lấy ống mới bắt đầu (tay bắt đầu hạ ống)", "confidence": "thấp"},
+  {"t": 4.467, "desc": "Bắt đầu nâng ống lên để bọc đầu 1", "confidence": "trung bình"},
+  {"t": 8.868, "desc": "Bắt đầu lật ống (đầu 1 xong)", "confidence": "cao (2 lần soi độc lập cùng ra 8.868)"}
+ ]
+}

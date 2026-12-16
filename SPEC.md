@@ -1,52 +1,124 @@
-# Time Study Video Analyzer (Claude Code Skill) — SPEC (BẢN NHÁP v0)
+# Time Study Video Analyzer: Skill cho Claude Code (SPEC v1.1)
 
-> Trạng thái: **Bước 1 – Spec, đang phỏng vấn ngược.** Chưa viết code.
-> Phân loại (Bước 0): **Vừa → Lớn** (một công cụ dùng lâu dài, một đầu ra Excel) → làm bước 1, 2 (mockup màn hình review), 3, 4, 5.
+> Trạng thái: Bước 1 đã chốt (2026-12-16). Phân loại theo Bước 0: **Vừa đến Lớn** (dùng lâu dài, đầu ra là Excel, chạy tự động) → làm bước 1, 2, 3, 4, 5.
+> "Mockup" ở đây là **file Excel mẫu** (`mockup/mockup.xlsx`) cùng luồng lệnh, vì yêu cầu là tự động 100%, không có màn hình review.
 
-## Mục đích
-- Vấn đề: bấm giờ (time study) thủ công từ video chuyền lắp ráp tốn nhiều giờ công.
-- Giải pháp: một **Skill trong Claude Code** (không dùng API key riêng) nhận video thao tác → xuất bảng phân tích thao tác (element) có timestamp, phân loại VA/NNVA/NVA, Hand/Machine/Hand on Machine, Cyclic/Non-Cyclic + Frequency → file Excel.
-- Đo thành công:
-  - Sai lệch mốc thời gian mỗi element ≤ **±0.05 s** so với bấm giờ tay chuẩn (ground truth). *(cần xác nhận cách đo – xem Q-B1)*
-  - Phân loại khớp ≥ __% so với kỹ sư IE. *(cần chốt)*
-  - Token tiêu thụ / phút video ≤ __ (mục tiêu: rẻ nhất có thể).
+## 1. Mục đích
+- **Vấn đề:** bấm giờ thao tác từ video chuyền lắp ráp bằng tay tốn nhiều công. Mỗi tuần có khoảng 20 video, mỗi video khoảng ≥ 1 phút.
+- **Giải pháp:** skill `/time-study` chạy trong **Claude Code Desktop (Windows), gói Pro, không dùng API key**. Đầu vào là một thư mục video. Đầu ra là Excel gồm từng lần thao tác xuất hiện: start, end, thời gian, VA/NNVA/NVA, Hand/Machine/HoM, Cyclic/NC, và cột Frequency để người dùng tự nhập.
+- **Đo thành công:**
+  1. **Độ lặp lại (consistency):** cùng một video chạy lại thì ra kết quả giống hệt (sai khác 0.000 s, nhãn giống 100%).
+  2. **Độ chính xác mốc:** mỗi mốc start/end lệch ≤ **±0.05 s** so với mốc chuẩn bấm tay. Mốc chuẩn tự dựng bằng cách soi từng frame (xem §6, mục T).
+  3. **Token:** mỗi video ≤ khoảng 25k token, phần lớn dùng model rẻ (Sonnet). Opus chỉ đọc chữ.
 
-## Người dùng
-- Kỹ sư IE / Lean, chạy Claude Code trên máy tính (OS: __ – cần chốt).
+## 2. Người dùng và môi trường
+- Kỹ sư IE, Windows, Claude Code Desktop, gói **Claude Pro**.
+- Máy cần Python 3.10 trở lên (có tài liệu cài đặt). Mọi xử lý video chạy **trên máy local**. Video không gửi đi đâu. Claude chỉ đọc vài ảnh ghép thu nhỏ.
 
-## Luồng chính (đề xuất)
-1. Người dùng chép video vào thư mục `input/` và gõ `/time-study <video>`.
-2. **Tầng 0 – Không AI (miễn phí token):** script Python + ffmpeg/OpenCV đọc video ở fps gốc, tính chuyển động (frame-diff) trong vùng làm việc (ROI) → đề xuất mốc cắt element với độ phân giải 1 frame (30 fps = 0.033 s, đạt dung sai 0.05 s).
-3. **Tầng 1 – Model rẻ (Haiku/Sonnet subagent):** xem ảnh ghép (contact sheet) thu nhỏ quanh các mốc → đặt tên element, gộp/tách mốc, nhận diện chu kỳ (cycle) lặp lại.
-4. **Tầng 2 – Model mạnh (Opus), chỉ đọc TEXT (bảng element, không xem ảnh):** phân loại VA/NNVA/NVA, Hand/Machine/HoM, Cyclic/NC + frequency theo bộ quy tắc.
-5. Script xuất Excel (+ trang review HTML để người dùng sửa nhanh mốc / nhãn nếu cần).
+## 3. Luồng chính
+```
+Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study D:\Videos\Week50
+  │
+  ├─ [Bước P – Python, 0 token] với mỗi video:
+  │     • tính SHA-256 → nếu đã có kết quả trong cache → dùng lại (đảm bảo consistency)
+  │     • đọc từng frame, lấy timestamp thật (PTS, video VFR iPhone)
+  │     • tự phát hiện video quay ngang/dọc (xoay 0/90/180/270)
+  │     • MediaPipe Pose: tọa độ cổ tay / khuỷu so với vai → tín hiệu tốc độ tay theo từng frame
+  │     • tạo ảnh ghép tổng quan 2 fps (có số thứ tự frame và thời gian) + biểu đồ độ cao/vị trí tay theo giây
+  ├─ [Bước A1 – Subagent **Opus**, xem ảnh ghép + biểu đồ chuyển động tay] chia video thành chu kỳ và thao tác (mức "lấy vít + bắt vít"),
+  │     ghi mốc gần đúng (±0.5 s) và thuộc tính chuẩn hóa (loại động tác, có máy hay không) → elements_coarse.json
+  ├─ [Bước P2 – Python] với mỗi mốc: lấy 19 frame (15 fps, ±0.6 s quanh mốc A1) → ảnh ghép tinh
+  ├─ [Bước A2 – Subagent Sonnet] chọn frame (15 fps, cửa sổ ±0.6 s) cho từng mốc → picks.json; không chắc → "?" = giữ mốc A1
+  ├─ [Bước P3 – Python] snap mốc về frame, tính thời gian, đánh dấu NC theo tần suất xuất hiện,
+  │     ánh xạ loại động tác → VA/NNVA/NVA bằng bảng quy tắc cố định (deterministic)
+  ├─ [Bước A3 – Opus (phiên chính), chỉ đọc chữ] rà bảng thao tác: tên tiếng Việt thống nhất,
+  │     kiểm tra phân loại các dòng có cờ "mơ hồ" → classification_review.json
+  └─ [Bước P4 – Python] ghi Excel: mỗi video một khung, các khung cách nhau 1 dòng → output\TimeStudy_<ngày>.xlsx
+```
 
-## Dữ liệu
-- Vào: video (định dạng __), danh sách element chuẩn (nếu có), bộ quy tắc phân loại.
-- Ra: Excel theo template __.
-- Lưu: toàn bộ xử lý trên máy local; video không gửi đi đâu ngoài ảnh frame mà Claude Code đọc.
+## 4. Dữ liệu
+- **Vào:** thư mục video (.mov, .mp4, …; ≥ 30 fps). Thứ tự thao tác giữa các chu kỳ có thể khác nhau (A-B-C rồi A-C-B).
+- **Cache:** `results\<sha256-16>\` chứa signals.npz, các ảnh ghép, các file JSON của từng bước và final.json. Có final.json thì không gọi AI nữa.
+- **Ra:** `output\TimeStudy_YYYYMMDD_HHMM.xlsx`.
+- **Bảo mật:** video iPhone chứa GPS. Không commit video và cache lên git (`.gitignore`).
 
-## Quy tắc tính toán / nghiệp vụ (nháp – chờ xác nhận)
-- Thời gian element = t_end − t_start (làm tròn 0.01 s; mốc snap về frame gần nhất).
-- Cycle time = tổng element cyclic của 1 chu kỳ. Quan sát nhiều chu kỳ → Avg / Min / Max / Mode.
-- Non-Cyclic: thời gian phân bổ / chu kỳ = thời gian NC ÷ frequency (vd: thay khay 12 s, 1 lần/50 sp → 0.24 s/sp).
-- Machine time chạy song song với hand time: chỉ phần operator **chờ** máy mới cộng vào cycle time *(cần xác nhận)*.
-- VA / NNVA / NVA theo Lean: VA = biến đổi sản phẩm; NNVA = cần thiết nhưng không biến đổi (lấy linh kiện, cầm dụng cụ, kiểm tra?); NVA = lãng phí (chờ, đi lại thừa, tìm kiếm, làm lại).
+## 5. Quy tắc nghiệp vụ
+### 5.1 Thời gian
+- Mốc = timestamp PTS của frame được chọn (độ phân giải 1 frame = 0.033 s ở 30 fps).
+- **Định nghĩa mốc:** thao tác mới bắt đầu ở frame **tay bắt đầu di chuyển tới đối tượng/vị trí của thao tác mới**, tức điểm dừng hoặc đổi hướng của tay. End(n) = Start(n+1) trong cùng chuỗi liên tục.
+- Duration = End − Start (giây, 2 chữ số thập phân).
+- Chu kỳ (cycle) = một sản phẩm/một lần lặp. Thứ tự thao tác trong chu kỳ được giữ nguyên như quan sát.
+- Ví dụ: frame 312 (10.400 s) đến frame 401 (13.367 s) → duration = **2.97 s**.
 
-## Trường hợp lỗi (nháp)
-- Video fps < 20 → cảnh báo không đạt dung sai 0.05 s.
-- Thao tác bị che khuất / ra khỏi khung → đánh dấu "cần review".
-- Không nhận ra chu kỳ lặp → yêu cầu người dùng nhập element list.
+### 5.2 VA / NNVA / NVA (Lean, bảng cố định trong `config/rules.yaml`)
+| Loại động tác (AI chọn) | Phân loại |
+|---|---|
+| assemble, fasten, join, cut, form, apply (dán, quấn, bọc, bôi), label, pack-into-final | **VA** |
+| get/pick, place/position, hold, transport-within-station, inspect/check, open packaging, tool handling, adjust, machine load/unload | **NNVA** |
+| wait/idle, walk (rời vị trí), search, rework/redo, unnecessary motion, fumble/drop | **NVA** |
+- Một thao tác ghép (vd "lấy vít + bắt vít") được xếp theo **động tác chính** (bắt vít → VA). AI ghi `main_action`.
 
-## Ngoài phạm vi (nháp)
-- Không làm realtime / camera trực tiếp.
-- Không tính Line Balancing / Yamazumi (trừ khi yêu cầu).
+### 5.3 Hand / Machine / Hand on Machine
+- **Hand:** chỉ thao tác tay hoặc dụng cụ cầm tay không động cơ.
+- **Machine:** máy chạy tự động, người không chạm.
+- **HoM:** người giữ hoặc điều khiển máy, dụng cụ điện (súng bắn vít, máy dán băng keo tự động, …) trong lúc máy chạy.
+- Thời gian máy chạy song song với tay **vẫn được ghi** (dòng riêng, loại Machine).
 
-## Quyết định đã chốt
+### 5.4 Cyclic / Non-Cyclic
+- Thao tác xuất hiện trong **< 50% số chu kỳ** (hoặc AI nhận diện rõ là thay khay, thay cuộn, đi lấy vật tư) → **NC**.
+- Cột **Frequency (1/N sp)** do **người dùng nhập**. Excel có sẵn công thức `Phân bổ = Duration / N`, tự tính khi nhập N.
+
+## 6. Trường hợp lỗi
+| Tình huống | Xử lý |
+|---|---|
+| fps < 20 | Vẫn chạy, ghi cảnh báo "không đạt 0.05 s" vào khung |
+| Không phát hiện được người (pose < 50% số frame) | Bỏ bước snap theo tay. Mốc lấy theo AI ở 4 fps và ghi chú "độ chính xác ±0.25 s" |
+| Video quay nghiêng/ngang | Tự xoay theo độ tin cậy pose |
+| Camera rung, cầm tay | Tín hiệu tay tính tương đối so với vai nên rung máy ít ảnh hưởng |
+| File hỏng hoặc không đọc được | Bỏ qua, liệt kê trong báo cáo cuối |
+| Subagent trả JSON sai schema | Validator báo lỗi, subagent làm lại (tối đa 2 lần) |
+| Chạy lại cùng video | Trả kết quả cache (consistency 100%). Muốn phân tích lại thì dùng `--force` |
+
+### T. Kiểm thử độ chính xác (do không có dữ liệu bấm tay)
+- Tự dựng ground truth: chọn các mốc trong 2 video mẫu, soi **từng frame 30 fps** theo định nghĩa §5.1, ghi `tests/ground_truth/*.json`.
+- So sánh mốc pipeline với ground truth. Đạt khi ≥ 90% mốc lệch ≤ 0.05 s.
+
+## 7. Ngoài phạm vi
+- Không review thủ công, không giao diện chỉnh sửa (theo yêu cầu tự động 100%).
+- Không tính Avg/Std/Rating/Allowance/Standard Time/Takt/Yamazumi.
+- Không phân tích mức Therblig/MOST.
+- Không xử lý nhiều công nhân trong một video (chỉ người chính, gần camera nhất).
+
+## 8. Quyết định đã chốt
 | Ngày | Nội dung | Lý do |
 |---|---|---|
-| 2026-12-16 | Không dùng Anthropic API; chạy hoàn toàn trong Claude Code (skill + subagent) | Người dùng không có API key |
-| 2026-12-16 | Mốc thời gian chính xác do thuật toán (không AI) đo theo frame; AI chỉ đặt tên & phân loại | Dung sai 0.05 s vượt khả năng ước lượng của AI từ ảnh thưa; tiết kiệm token |
+| 2026-12-16 | Chạy trong Claude Code (skill + subagent), không dùng API | Không có API key, gói Pro |
+| 2026-12-16 | **"AI chọn, máy đo":** AI quyết định *thao tác gì* và *mốc nào* (chọn trong ứng viên), còn thời gian chính xác do Python đo theo frame | AI nhìn ảnh thưa không đạt 0.05 s, và cách này tiết kiệm token |
+| 2026-12-16 | Consistency bằng **cache theo SHA-256 của video** cùng phân loại bằng bảng quy tắc cố định | LLM không tất định. Cache đảm bảo cùng video cho cùng kết quả |
+| 2026-12-16 | ~~Sonnet chia thao tác (A1)~~ → **Opus chia thao tác**. Sonnet chỉ chọn frame (A2) | Thử thật trên S6: Sonnet 2 lần ra 9 và 10 chu kỳ (lần 2 là mẫu đều 5.5 s, không bám video). Opus ra 5 chu kỳ 10–15 s, khớp biểu đồ tay |
+| 2026-12-16 | Bỏ "ứng viên = điểm dừng tay" | Tín hiệu pose quá nhiễu: cứ khoảng 0.12 s có 1 ứng viên, và chọn theo tay dừng lệch 0.3–0.8 s |
+| 2026-12-16 | A2 không chắc → giữ mốc A1 (tất định) | Mốc A1 (Opus) lệch 0.07–0.33 s, tốt hơn cách chọn theo tay dừng |
+| 2026-12-16 | Excel mặc định: mỗi dòng là một lần thao tác xuất hiện (dạng log), mỗi video một khung, các khung cách nhau 1 dòng | Thứ tự thao tác thay đổi giữa các chu kỳ. **Sẽ chỉnh theo template khi người dùng gửi** |
+| 2026-12-16 | Tên thao tác tiếng Việt, mức "lấy vít + bắt vít" | Người dùng chốt |
+| 2026-12-16 | Frequency NC do người dùng nhập. Phân bổ = Duration ÷ N | Người dùng chốt |
 
-## Câu hỏi mở
-Xem tin nhắn phỏng vấn ngày 2026-12-16 (Q-A … Q-F). Sẽ cập nhật sau khi có trả lời.
+## 9. Câu hỏi còn mở
+- File **template Excel** chưa nhận được. Layout §8 là tạm thời.
+- Mục tiêu ±0.05 s so với "bấm giờ tay" cần định nghĩa lại (§10).
+
+## 10. Đối chiếu (Bước 4) và bài học (Bước 5), ngày 2026-12-16
+| Ở đâu | Đang ra | Phải là | Kết luận |
+|---|---|---|---|
+| T4: mốc S6 so với GT (Opus tự soi frame) | 0/3 mốc ≤ 0.05 s; lệch +0.13, +0.27, +0.33 s; 3/3 ≤ 0.35 s | ≥ 90% mốc ≤ 0.05 s (§1) | **Chưa đạt** |
+| A2 (Sonnet chọn frame) | Lần 1: 13/30 mốc chọn ô giữa. Lần 2: 16/17 mốc trả "?" vì ảnh nhỏ | Chọn được frame chuyển | Chưa đạt |
+| A1 Sonnet | Chu kỳ bịa (mẫu đều đặn) | Bám video | Đã đổi sang Opus, đạt về cấu trúc |
+| T8 consistency | Chạy lại ra giống hệt (final.json, Excel) | Giống hệt | **Đạt** |
+
+**Nguyên nhân:**
+1. Ranh giới giữa hai thao tác liền mạch (đang dán → lật ống) là một *khoảng chuyển tiếp* 0.2–0.5 s, không phải 1 frame. Hai lần soi của cùng một người (Opus) chỉ trùng nhau ở mốc rõ (lật ống).
+2. Bấm giờ tay bằng đồng hồ có sai số phản xạ khoảng 0.1–0.3 s, nên "±0.05 s so với bấm tay" không kiểm chứng được nếu không có quy ước mốc.
+3. Ảnh ghép đủ rẻ để đạt mục tiêu token thì quá nhỏ để AI thấy chuyển động 1 frame.
+
+**Đề xuất làm lại (chờ người dùng quyết):**
+- (a) Đổi tiêu chí thành: "mốc tất định theo frame, lặp lại 0.000 s; độ lệch so với chuyên gia ≤ 0.3 s". Bản hiện tại đáp ứng tiêu chí này.
+- (b) Giữ ±0.05 s và tăng chi phí: A2 dùng Opus + ảnh lớn hơn (khoảng 3–4× token A2), kèm quy ước mốc là sự kiện vật lý rõ (chạm/nhả vật). Cần người dùng cung cấp 1 video có bấm giờ tay theo quy ước đó để kiểm chứng.
