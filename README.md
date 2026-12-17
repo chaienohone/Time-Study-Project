@@ -58,3 +58,6 @@ config/rules.json                    bảng quy tắc VA/NNVA/NVA, Hand/Machine/
 models/                              mô hình MediaPipe Pose (Apache-2.0)
 results/, output/, input/            cache, kết quả, video (không đưa lên git; video iPhone có GPS)
 ```
+
+## Lưu ý về tính nhất quán
+Không xóa thư mục `results/`. Cùng một video luôn ra cùng kết quả là nhờ kết quả lần đầu được lưu ở đây. Phân tích lại (`--force`) hoặc chạy trên máy khác mà không chép `results/` theo sẽ ra kết quả khác: cùng số chu kỳ, nhưng tên thao tác và mốc thời gian có thể lệch.

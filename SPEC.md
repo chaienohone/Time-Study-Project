@@ -133,3 +133,4 @@ Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study 
 
 ## 11. Giới hạn đã kiểm chứng (2026-12-17)
 - Tính nhất quán dựa trên cache: cùng file video (cùng SHA-256) luôn trả lại đúng kết quả đã lưu trong `results/<id>/`. Bản thân AI chạy lại (`--force`, hoặc máy khác không có `results/`) cho tên thao tác và mốc khác: cùng số chu kỳ/thao tác, mốc lệch phần lớn ≤ 0.5 s, có ô tới khoảng 1.9 s. Vì vậy **không được xóa thư mục `results/`**, và muốn dùng trên máy khác thì chép cả thư mục này theo.
+- **Quyết định 2026-12-17 (người dùng):** giữ cơ chế cache, không làm thêm cơ chế cố định kết quả.
