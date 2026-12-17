@@ -28,13 +28,19 @@ Với **mỗi** video `status: need_coarse`, gọi Agent `subagent_type: ts-segm
 overview.json: <thư mục project>/results/<id>/overview.json
 ```
 - Chạy tuần tự, hoặc tối đa 2 video song song (gói Pro có giới hạn).
+- **Dự phòng** khi Agent báo không có `ts-segmenter`: gọi Agent với `subagent_type: general-purpose` và **`model: opus`** (bắt buộc), với prompt:
+  ```
+  Đọc file <thư mục project>/.claude/agents/ts-segmenter.md (bỏ qua phần YAML đầu file) và làm đúng hướng dẫn trong đó. Chỉ dùng Read và Write.
+  overview.json: <thư mục project>/results/<id>/overview.json
+  ```
+  Ghi vào báo cáo cuối: "đã dùng agent dự phòng". Agent dự phòng tốn token hơn khoảng 2 lần.
 - Sau đó chạy `python -m timestudy fine <id>`:
   - Exit code 2 nghĩa là coarse.json sai schema. Gửi nguyên thông báo lỗi lại cho subagent đó (SendMessage) để nó sửa file. Tối đa 2 lần.
 
 ## Bước 3: Chọn frame chính xác (tùy chọn)
 Xem output của lệnh `fine`:
 - `status: need_finalize` (mặc định, `config/settings.json` có `refine: off`): bỏ qua bước này. Mốc lấy theo A1.
-- `status: need_picks`: gọi Agent `subagent_type: ts-refiner`, đặt `model` = giá trị `refine_model` (`sonnet` hoặc `opus`), với prompt:
+- `status: need_picks`: gọi Agent `subagent_type: ts-refiner`, đặt `model` = giá trị `refine_model` (`sonnet` hoặc `opus`). Nếu không có `ts-refiner` thì dùng dự phòng giống bước 2, với file `ts-refiner.md`. Prompt:
 ```
 fine_index.json: <thư mục project>/results/<id>/fine_index.json
 ```
