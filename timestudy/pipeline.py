@@ -167,8 +167,17 @@ def _boundaries(coarse: dict, duration: float) -> list[float]:
     return [round(float(np.mean(g)), 3) for g in merged]
 
 
+def load_settings() -> dict:
+    p = os.path.join(ROOT, "config", "settings.json")
+    s = _jload(p) if os.path.exists(p) else {}
+    if s.get("refine", "off") not in ("off", "sonnet", "opus"):
+        raise StageError("config/settings.json: refine phải là off | sonnet | opus")
+    return s
+
+
 def fine(key: str) -> dict:
     d = find_dir(key)
+    refine_mode = load_settings().get("refine", "off")
     meta, ov = _jload(os.path.join(d, "meta.json")), _jload(os.path.join(d, "overview.json"))
     coarse = _jload(os.path.join(d, "coarse.json"))
     errs = validate_coarse(coarse, ov["duration"])
@@ -191,6 +200,13 @@ def fine(key: str) -> dict:
     sheet_dir = os.path.join(d, "sheets")
     files = []
     box = tuple(meta["crop_box"])
+    names = {e["id"]: e["name"] for e in coarse["elements"]}
+    if refine_mode == "off":  # no images, no AI: every boundary keeps the segmenter's estimate
+        index = {"video": ov["video"], "elements": names, "boundaries": bounds, "sheets": [],
+                 "out": os.path.join(d, "picks.json"), "refine": "off"}
+        _jsave(os.path.join(d, "fine_index.json"), index)
+        _jsave(os.path.join(d, "picks.json"), {"picks": {b["id"]: "?" for b in bounds}, "notes": {"_": "refine=off"}})
+        return {"dir": d, "status": status_of(d), "n_boundaries": len(bounds), "refine_model": None}
     for s in range(0, len(bounds), BOUNDARIES_PER_SHEET):
         rows = []
         for b in bounds[s:s + BOUNDARIES_PER_SHEET]:
@@ -203,11 +219,11 @@ def fine(key: str) -> dict:
         fn = os.path.join(sheet_dir, f"fine_{s // BOUNDARIES_PER_SHEET + 1:02d}.jpg")
         strip_sheet(meta["video"]["path"], rows, meta["video"]["rotation"], fn, tile_w=145)
         files.append({"file": fn, "boundaries": [b["id"] for b in bounds[s:s + BOUNDARIES_PER_SHEET]]})
-    names = {e["id"]: e["name"] for e in coarse["elements"]}
     index = {"video": ov["video"], "elements": names, "boundaries": bounds, "sheets": files,
-             "out": os.path.join(d, "picks.json")}
+             "out": os.path.join(d, "picks.json"), "refine": refine_mode}
     _jsave(os.path.join(d, "fine_index.json"), index)
-    return {"dir": d, "status": status_of(d), "n_boundaries": len(bounds), "sheets": [f["file"] for f in files]}
+    return {"dir": d, "status": status_of(d), "n_boundaries": len(bounds), "refine_model": refine_mode,
+            "sheets": len(files)}
 
 
 # ---------------------------------------------------------------- stage P3: finalize

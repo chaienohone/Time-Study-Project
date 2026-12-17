@@ -31,11 +31,14 @@ overview.json: <thư mục project>/results/<id>/overview.json
 - Sau đó chạy `python -m timestudy fine <id>`:
   - Exit code 2 nghĩa là coarse.json sai schema. Gửi nguyên thông báo lỗi lại cho subagent đó (SendMessage) để nó sửa file. Tối đa 2 lần.
 
-## Bước 3: Chọn frame chính xác (subagent `ts-refiner`, Sonnet, xem ảnh)
-Với mỗi video `status: need_picks`, gọi Agent `subagent_type: ts-refiner` với prompt:
+## Bước 3: Chọn frame chính xác (tùy chọn)
+Xem output của lệnh `fine`:
+- `status: need_finalize` (mặc định, `config/settings.json` có `refine: off`): bỏ qua bước này. Mốc lấy theo A1.
+- `status: need_picks`: gọi Agent `subagent_type: ts-refiner`, đặt `model` = giá trị `refine_model` (`sonnet` hoặc `opus`), với prompt:
 ```
 fine_index.json: <thư mục project>/results/<id>/fine_index.json
 ```
+
 Sau đó chạy `python -m timestudy finalize <id>`. Lỗi schema thì xử lý như bước 2.
 
 ## Bước 4: Rà phân loại (phiên chính, chỉ đọc chữ)

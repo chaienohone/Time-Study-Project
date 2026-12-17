@@ -37,3 +37,16 @@ Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm
 4. **Miếng 4 (chưa đạt):** T4 0/3 ≤ 0.05 s (lệch 0.13–0.33 s). Xem SPEC §10.
 5. **Miếng 5–7:** `pytest -q tests` 19/19 đạt (T1, T2, T5–T9). Consistency đạt.
 6. **Token thực đo (subagent, gồm ngữ cảnh hệ thống và cache):** khoảng 80k cho A1 và khoảng 70–95k cho A2 mỗi video. Phần ảnh khoảng 6–12k. Phần lớn là ngữ cảnh hệ thống của subagent, được cache nên tốn ít quota hơn token mới.
+
+### 2026-12-17: Template + 2 video mới (9, 10)
+7. Đã nhận template → `template_excel.py` (sheet TimeStudy theo template, sheet "Chi tiết (log)" có start/end). Test 22 → 23 đạt.
+8. Video 10 bị xoay nhầm 270° (điểm 0.383 so với 0.393). Thêm ngưỡng: chỉ xoay khi tốt hơn rõ rệt (≥ 0.1). S4 vẫn xoay đúng.
+9. Rà phân loại (A3): Opus xếp "dựng/gấp thùng carton" là cut_form (VA). Sửa thành material_prep (NNVA), đồng thời sửa prompt và rules.
+10. **Token thực đo với agent chuyên dụng (`ts-segmenter`/`ts-refiner`), video 1m47–2m:**
+
+| Bước | Video 9 (106 s) | Video 10 (120 s) |
+|---|---|---|
+| A1 Opus (9–10 ảnh ghép + biểu đồ) | 34.5k | 33.6k |
+| A2 Sonnet | 50.8k (chọn được 18/34 mốc) | 35.9k (0/21 mốc, toàn "?") |
+
+→ A2 Sonnet tốn 50–60% tổng token mà không chứng minh được giá trị. Mặc định `config/settings.json` để `refine: off`.

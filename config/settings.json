@@ -1,0 +1,4 @@
+{
+  "_doc": "refine = bước A2 chọn frame chính xác. off: dùng mốc của Opus (A1), lệch ~0.1–0.35 s, rẻ nhất (phương án a). sonnet: thử chọn frame bằng Sonnet (thực đo: nhiều mốc trả '?'). opus: phương án b, tốn thêm token.",
+  "refine": "off"
+}
