@@ -13,6 +13,8 @@ Phân tích time study từ video thao tác trên chuyền và xuất Excel. Kh�
 1. Cài **Python 3.10–3.13** từ python.org (tick "Add python.exe to PATH").
 2. Tải project này về (Code → Download ZIP), rồi giải nén, ví dụ vào `D:\TimeStudy`.
 3. Nhấp đúp `setup_windows.bat`. Script tạo `.venv`, cài thư viện, rồi chạy kiểm tra `doctor`.
+   - Nếu báo **"KHÔNG TẢI ĐƯỢC THƯ VIỆN"** (mạng công ty chặn pypi.org, lỗi 10054): giải nén `TimeStudy_offline_wheels.zip` vào thư mục project. Phải có thư mục `wheels` nằm cạnh `setup_windows.bat`. Sau đó chạy lại `setup_windows.bat`, script sẽ tự cài offline.
+   - Nếu máy dùng proxy trong cài đặt Windows, script tự lấy proxy đó.
 4. Mở **Claude Code Desktop**, chọn thư mục `D:\TimeStudy`.
    - Claude Code cần chạy được lệnh `python` của `.venv`. Nếu skill báo thiếu thư viện, hãy bảo Claude: "dùng `.venv\Scripts\python`".
 
@@ -42,7 +44,7 @@ Claude tự chạy hết các bước. File kết quả nằm ở `output\TimeSt
 python -m timestudy status <thư mục>      # xem video nào xong / đang chờ bước nào
 python -m timestudy export <thư mục>      # xuất lại Excel từ cache (không tốn token)
 python -m timestudy doctor                # kiểm tra cài đặt
-python -m pytest -q tests                 # chạy test
+python -m pytest -q tests                 # chạy test (cần requirements-dev.txt)
 python tests\eval_accuracy.py             # đo độ lệch mốc so với ground truth
 ```
 

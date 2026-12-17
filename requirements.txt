@@ -1,6 +1,5 @@
-opencv-python>=4.9
+# opencv (cv2) comes with mediapipe as opencv-contrib-python; do not add opencv-python (both provide cv2)
 mediapipe>=0.10.14
 numpy>=1.26
 openpyxl>=3.1
 matplotlib>=3.8
-pytest>=8
