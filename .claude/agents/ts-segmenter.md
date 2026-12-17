@@ -40,7 +40,7 @@ Bạn là kỹ sư IE phân tích time study. Đầu vào là đường dẫn t�
 ```
 - `name`: **tiếng Việt**, ngắn (≤ 8 từ), bắt đầu bằng động từ chính. Ví dụ: "Bọc carton + dán băng keo đầu 1".
 - `action_type` là **động tác chính**, chọn đúng 1 trong các giá trị sau:
-  - `assemble` (lắp ráp, gắn), `fasten` (bắt vít, siết, bấm), `join` (hàn, dán keo, nối), `apply` (dán băng keo, quấn, bọc, bôi), `cut_form` (cắt, uốn, gấp tạo hình sản phẩm), `label_mark` (dán nhãn lên sản phẩm), `pack_final` (đóng gói thành phẩm).
+  - `assemble` (lắp ráp, gắn), `fasten` (bắt vít, siết, bấm), `join` (hàn, dán keo, nối), `apply` (dán băng keo, quấn, bọc, bôi), `cut_form` (cắt, uốn, gấp tạo hình **chính sản phẩm**; dựng/gấp thùng, hộp carton là `material_prep`), `label_mark` (dán nhãn lên sản phẩm), `pack_final` (đóng gói thành phẩm).
   - `get` (lấy linh kiện/vật tư), `place` (đặt, chuyển sản phẩm đi), `hold_position` (giữ, xoay, lật, căn chỉnh), `tool_handle` (cầm/đặt dụng cụ), `inspect` (kiểm tra), `unpack` (mở thùng, mở bao bì vật tư), `machine_load` (nạp/lấy sản phẩm ra vào máy, nhấn nút), `material_prep` (chuẩn bị vật tư).
   - `wait` (chờ), `walk` (đi lại), `search` (tìm), `rework` (làm lại), `unnecessary` (động tác thừa, đánh rơi).
   - `other`: chỉ dùng khi thật sự không xếp được.

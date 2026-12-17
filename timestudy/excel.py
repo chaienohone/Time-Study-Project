@@ -1,11 +1,15 @@
 """Excel export: one block (khung) per video, blocks separated by exactly one empty row (SPEC §8)."""
 from __future__ import annotations
 
+import os
 import re
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+
+TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config",
+                             "TimeStudy_Template.xlsx")
 
 HEADERS = ["STT", "Chu kỳ", "Mã TT", "Thao tác", "Bắt đầu (s)", "Kết thúc (s)", "Thời gian (s)",
            "VA/NNVA/NVA", "Hand/Machine/HoM", "Cyclic/NC", "Frequency (1/N sp)", "Phân bổ/sp (s)", "Ghi chú"]
@@ -72,17 +76,32 @@ def write_block(ws, r0: int, final: dict) -> int:
     return r + 1  # exactly one empty row between blocks
 
 
-def export(finals: list[dict], out_path: str) -> str:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "TimeStudy"
+def write_log_sheet(ws, finals: list[dict]) -> None:
     for i, w in enumerate(WIDTHS, 1):
         ws.column_dimensions[get_column_letter(i)].width = w
     r = 1
-    for f in sorted(finals, key=lambda f: f["video"]["name"]):
+    for f in finals:
         r = write_block(ws, r, f)
-    ws.freeze_panes = None
-    # deterministic file metadata (so two exports of the same data are byte-comparable cell-wise)
+
+
+def _sort_key(f):
+    """Natural order by station number in the file name (9 before 10)."""
+    nums = re.findall(r"\d+", f["video"]["name"])
+    return ([int(x) for x in nums[:2]], f["video"]["name"])
+
+
+def export(finals: list[dict], out_path: str, template: str | None = TEMPLATE_PATH) -> str:
+    """Sheet 1 = user's template (one block per video), sheet 2 = detailed log with start/end timestamps."""
+    finals = sorted(finals, key=_sort_key)
+    if template and os.path.exists(template):
+        from .template_excel import fill_template
+        wb = fill_template(finals, template)
+        write_log_sheet(wb.create_sheet("Chi tiết (log)"), finals)
+    else:
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "TimeStudy"
+        write_log_sheet(ws, finals)
     wb.properties.creator = "time-study skill"
     wb.save(out_path)
     return out_path

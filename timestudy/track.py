@@ -13,6 +13,7 @@ POSE_MODEL = os.path.join(MODEL_DIR, "pose_landmarker_lite.task")
 KEEP = {"nose": 0, "l_sh": 11, "r_sh": 12, "l_el": 13, "r_el": 14, "l_wr": 15, "r_wr": 16,
         "l_ix": 19, "r_ix": 20}
 KEYS = list(KEEP)
+ROTATE_MARGIN = 0.1
 
 
 def _mp():
@@ -61,6 +62,10 @@ def detect_rotation(path: str, n_frames: int, samples: int = 12, long_side: int 
     finally:
         lm.close()
     best = max(scores, key=lambda k: (scores[k], -k))  # deterministic tie-break: prefer smaller angle
+    # Keep the file's own orientation unless another one is clearly better: the head-up score is weak for
+    # arms-raised poses (video "10.": 0° = 0.383 vs 270° = 0.393, and 0° was right).
+    if best != 0 and scores[best] < scores[0] + ROTATE_MARGIN:
+        best = 0
     return best, scores
 
 

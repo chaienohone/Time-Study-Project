@@ -98,12 +98,18 @@ Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study 
 | 2026-12-16 | ~~Sonnet chia thao tác (A1)~~ → **Opus chia thao tác**. Sonnet chỉ chọn frame (A2) | Thử thật trên S6: Sonnet 2 lần ra 9 và 10 chu kỳ (lần 2 là mẫu đều 5.5 s, không bám video). Opus ra 5 chu kỳ 10–15 s, khớp biểu đồ tay |
 | 2026-12-16 | Bỏ "ứng viên = điểm dừng tay" | Tín hiệu pose quá nhiễu: cứ khoảng 0.12 s có 1 ứng viên, và chọn theo tay dừng lệch 0.3–0.8 s |
 | 2026-12-16 | A2 không chắc → giữ mốc A1 (tất định) | Mốc A1 (Opus) lệch 0.07–0.33 s, tốt hơn cách chọn theo tay dừng |
-| 2026-12-16 | Excel mặc định: mỗi dòng là một lần thao tác xuất hiện (dạng log), mỗi video một khung, các khung cách nhau 1 dòng | Thứ tự thao tác thay đổi giữa các chu kỳ. **Sẽ chỉnh theo template khi người dùng gửi** |
+| 2026-12-16 | ~~Excel dạng log~~ | Tạm thời, khi chưa có template |
+| 2026-12-17 | **Excel theo `config/TimeStudy_Template.xlsx`** (sheet 1): mỗi video một khung. B = Station (từ tên file: "9." → "Station 9", "S6-1" giữ nguyên), C = mô tả (phần còn lại của tên file). Mỗi dòng là 1 thao tác (thứ tự theo chu kỳ quan sát đầu tiên), D = Type (Hand / Machine / Hand on Machine), E = Category (VA/NNVA/NVA), F..O = OT của chu kỳ 1..10, P = NC Yes/No, Q = NC Freq (người dùng nhập, ô vàng). Dòng tiêu đề F..O = `SUM` mỗi chu kỳ (thay cho `#REF!` của template). Tối thiểu 12 dòng, nhiều hơn thì nới. **Các khung cách nhau đúng 1 dòng mảnh** | Người dùng gửi template 2026-12-17 |
+| 2026-12-17 | Sheet 2 "Chi tiết (log)" giữ start/end từng lần thao tác | Để truy vết, template không có chỗ cho timestamp |
+| 2026-12-17 | Lần thao tác bị cắt bởi đầu/cuối video: chỉ tạo cột chu kỳ khi chu kỳ đó có ít nhất 1 thao tác đầy đủ. Ô bị cắt ghi chữ xám nghiêng kèm comment | Không làm sai thời gian quan sát, nhưng không giấu dữ liệu |
+| 2026-12-17 | Thao tác lặp 2 lần trong 1 chu kỳ → cộng dồn vào ô của chu kỳ đó | Template chỉ có 1 ô cho mỗi chu kỳ |
+| 2026-12-17 | Hơn 10 chu kỳ: chỉ ghi 10 chu kỳ đầu, kèm ghi chú ở cột R. Đủ dữ liệu ở sheet 2 | Template có 10 cột |
 | 2026-12-16 | Tên thao tác tiếng Việt, mức "lấy vít + bắt vít" | Người dùng chốt |
 | 2026-12-16 | Frequency NC do người dùng nhập. Phân bổ = Duration ÷ N | Người dùng chốt |
 
 ## 9. Câu hỏi còn mở
-- File **template Excel** chưa nhận được. Layout §8 là tạm thời.
+- ~~Template Excel~~: đã nhận 2026-12-17.
+- Type "IMT/EMT" (có trong validation dòng 13–17 của template) chưa dùng. Máy chạy song song đang ghi "Machine".
 - Mục tiêu ±0.05 s so với "bấm giờ tay" cần định nghĩa lại (§10).
 
 ## 10. Đối chiếu (Bước 4) và bài học (Bước 5), ngày 2026-12-16

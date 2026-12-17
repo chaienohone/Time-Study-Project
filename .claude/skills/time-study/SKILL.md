@@ -62,4 +62,4 @@ Báo cho người dùng biết:
 - Số video đã xong, video lỗi, video dùng lại cache.
 - Các cảnh báo (fps thấp, không phát hiện người).
 
-Nhắc người dùng nhập **Frequency (1/N sp)** vào các ô vàng của dòng NC. Cột "Phân bổ/sp" sẽ tự tính.
+Nhắc người dùng nhập **NC Freq** vào các ô vàng (dòng có NC = Yes) ở sheet `TimeStudy`. Start/end chi tiết nằm ở sheet `Chi tiết (log)`.

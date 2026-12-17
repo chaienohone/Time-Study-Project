@@ -2,8 +2,11 @@
 
 Phân tích time study từ video thao tác trên chuyền và xuất Excel. Không cần API key: AI chạy bằng chính gói Claude (Pro) trong Claude Code.
 
-- Mỗi video là một khung (khung cách nhau 1 dòng).
-- Mỗi dòng là một lần thao tác xuất hiện, gồm: Chu kỳ, Thao tác (tiếng Việt), Bắt đầu, Kết thúc, Thời gian, VA/NNVA/NVA, Hand/Machine/HoM, Cyclic/NC, Frequency (bạn nhập), Phân bổ/sp (tự tính).
+- **Sheet `TimeStudy`** theo đúng `config/TimeStudy_Template.xlsx`:
+  - Mỗi video là một khung, các khung cách nhau 1 dòng.
+  - Mỗi dòng là một thao tác, gồm: Seq, Description (tiếng Việt), Type, Category, OT chu kỳ 1–10, NC (Yes/No), NC Freq (bạn nhập ở ô vàng).
+- **Sheet `Chi tiết (log)`**: từng lần thao tác với start/end (giây) để truy vết.
+- Muốn đổi template thì thay file `config/TimeStudy_Template.xlsx`, giữ nguyên bố cục dòng 2–7.
 - **Consistency:** cùng một video luôn cho cùng kết quả. Kết quả được lưu theo mã SHA-256 của file video trong `results\`. Muốn phân tích lại thì thêm `--force`.
 
 ## Cài đặt (1 lần, Windows)
@@ -17,7 +20,7 @@ Phân tích time study từ video thao tác trên chuyền và xuất Excel. Kh�
 ```
 /time-study D:\Videos\Tuan50
 ```
-Claude tự chạy hết các bước. File kết quả nằm ở `output\TimeStudy_YYYYMMDD_HHMM.xlsx`. Sau đó nhập **Frequency (1/N sp)** vào các ô vàng của dòng NC.
+Claude tự chạy hết các bước. File kết quả nằm ở `output\TimeStudy_YYYYMMDD_HHMM.xlsx`. Sau đó nhập **NC Freq** vào các ô vàng của dòng NC = Yes.
 
 ## Cách hoạt động (ít token)
 | Bước | Ai làm | Token |
