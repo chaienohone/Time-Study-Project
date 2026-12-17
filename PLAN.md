@@ -58,3 +58,9 @@ Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm
 - ☐ Người dùng thật dùng được mà không cần chỉ dẫn: chờ người dùng chạy trên Windows
 - ☑ SPEC.md khớp với bản cuối cùng (v1.2, phương án a)
 - ☑ Có hướng dẫn cài đặt và sử dụng ngắn (README.md, setup_windows.bat)
+
+### 2026-12-17: chạy thật trên Windows (video 8, QC Inspection and Stick Label, 135.6 s)
+- Chạy trọn luồng trên máy người dùng: 6 chu kỳ, 7 thao tác. Phiên chính Sonnet; `ts-segmenter` không được nạp nên dùng agent dự phòng general-purpose (Opus).
+- Usage: khoảng 4% hạn mức cho 1 video (chưa rõ là % phiên 5 giờ hay % tuần).
+- Nhận xét: mốc lượng tử hóa khoảng 0.5 s (A1 ước lượng trên ảnh 2 fps, refine off), đúng như phương án a. Pose chỉ bắt được 42% frame ở góc quay này.
+- Sửa: thao tác `wait` khi người đứng chờ máy/thiết bị test chạy được xếp Machine (trước đó ra Hand). Quy tắc `hmh.wait_on_machine` trong rules.json, cập nhật prompt ts-segmenter, thêm test.

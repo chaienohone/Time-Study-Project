@@ -50,6 +50,7 @@ Bạn là kỹ sư IE phân tích time study. Đầu vào là đường dẫn t�
   - `hand_tool`: dụng cụ cầm tay không động cơ, ví dụ dao, kéo, súng băng keo cầm tay.
   - `power_tool`: dụng cụ có động cơ người cầm, ví dụ súng bắn vít điện.
   - `machine`: máy cố định.
+  - Thao tác `wait` mà người đứng chờ máy/thiết bị test chạy (không chạm) thì `equipment` = thiết bị đang chạy (`machine` hoặc `power_tool`), không dùng `none`. Chờ linh kiện/chờ người khác thì `none`.
 - `nc_hint: true` chỉ dành cho việc rõ ràng không lặp mỗi chu kỳ, ví dụ thay cuộn băng keo, đổi khay, đi lấy thùng vật tư.
 - Thời gian là số giây (2 chữ số thập phân) trong khoảng [0, duration].
 - Thao tác lane operator không được chồng lấn nhau, và phải phủ liên tục từ thao tác đầu tiên tới cuối video.

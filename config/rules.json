@@ -1,32 +1,111 @@
 {
   "_doc": "Bảng quy tắc cố định (SPEC §5). AI chỉ chọn action_type / equipment; phân loại do bảng này quyết định => tất định.",
   "action_type": {
-    "assemble":        {"value": "VA",   "vi": "lắp ráp, gắn, ghép"},
-    "fasten":          {"value": "VA",   "vi": "bắt vít, siết, bấm, kẹp cố định"},
-    "join":            {"value": "VA",   "vi": "hàn, dán keo, nối"},
-    "apply":           {"value": "VA",   "vi": "dán băng keo, quấn, bọc, bôi, phủ"},
-    "cut_form":        {"value": "VA",   "vi": "cắt, uốn, gấp tạo hình CHÍNH SẢN PHẨM (không phải bao bì)"},
-    "label_mark":      {"value": "VA",   "vi": "dán nhãn, in, đánh dấu lên sản phẩm"},
-    "pack_final":      {"value": "VA",   "vi": "đóng gói thành phẩm vào bao bì bán"},
-    "get":             {"value": "NNVA", "vi": "lấy, nhặt linh kiện/vật tư"},
-    "place":           {"value": "NNVA", "vi": "đặt, để, định vị, chuyển sản phẩm sang bước sau"},
-    "hold_position":   {"value": "NNVA", "vi": "giữ, xoay, lật, căn chỉnh vị trí sản phẩm"},
-    "tool_handle":     {"value": "NNVA", "vi": "cầm/đặt dụng cụ"},
-    "inspect":         {"value": "NNVA", "vi": "kiểm tra, đo, nhìn xác nhận"},
-    "unpack":          {"value": "NNVA", "vi": "mở thùng, xé bao bì vật tư đầu vào"},
-    "machine_load":    {"value": "NNVA", "vi": "nạp/lấy sản phẩm vào/ra máy, nhấn nút khởi động"},
-    "material_prep":   {"value": "NNVA", "vi": "chuẩn bị vật tư (dựng/gấp thùng carton, cắt băng keo, xếp linh kiện)"},
-    "wait":            {"value": "NVA",  "vi": "chờ, đứng yên, chờ máy"},
-    "walk":            {"value": "NVA",  "vi": "đi lại, rời vị trí"},
-    "search":          {"value": "NVA",  "vi": "tìm kiếm, lựa chọn"},
-    "rework":          {"value": "NVA",  "vi": "làm lại, sửa lỗi"},
-    "unnecessary":     {"value": "NVA",  "vi": "động tác thừa, đánh rơi, lúng túng"},
-    "other":           {"value": "NNVA", "vi": "khác (cần Opus rà)", "ambiguous": true}
+    "assemble": {
+      "value": "VA",
+      "vi": "lắp ráp, gắn, ghép"
+    },
+    "fasten": {
+      "value": "VA",
+      "vi": "bắt vít, siết, bấm, kẹp cố định"
+    },
+    "join": {
+      "value": "VA",
+      "vi": "hàn, dán keo, nối"
+    },
+    "apply": {
+      "value": "VA",
+      "vi": "dán băng keo, quấn, bọc, bôi, phủ"
+    },
+    "cut_form": {
+      "value": "VA",
+      "vi": "cắt, uốn, gấp tạo hình CHÍNH SẢN PHẨM (không phải bao bì)"
+    },
+    "label_mark": {
+      "value": "VA",
+      "vi": "dán nhãn, in, đánh dấu lên sản phẩm"
+    },
+    "pack_final": {
+      "value": "VA",
+      "vi": "đóng gói thành phẩm vào bao bì bán"
+    },
+    "get": {
+      "value": "NNVA",
+      "vi": "lấy, nhặt linh kiện/vật tư"
+    },
+    "place": {
+      "value": "NNVA",
+      "vi": "đặt, để, định vị, chuyển sản phẩm sang bước sau"
+    },
+    "hold_position": {
+      "value": "NNVA",
+      "vi": "giữ, xoay, lật, căn chỉnh vị trí sản phẩm"
+    },
+    "tool_handle": {
+      "value": "NNVA",
+      "vi": "cầm/đặt dụng cụ"
+    },
+    "inspect": {
+      "value": "NNVA",
+      "vi": "kiểm tra, đo, nhìn xác nhận"
+    },
+    "unpack": {
+      "value": "NNVA",
+      "vi": "mở thùng, xé bao bì vật tư đầu vào"
+    },
+    "machine_load": {
+      "value": "NNVA",
+      "vi": "nạp/lấy sản phẩm vào/ra máy, nhấn nút khởi động"
+    },
+    "material_prep": {
+      "value": "NNVA",
+      "vi": "chuẩn bị vật tư (dựng/gấp thùng carton, cắt băng keo, xếp linh kiện)"
+    },
+    "wait": {
+      "value": "NVA",
+      "vi": "chờ, đứng yên, chờ máy"
+    },
+    "walk": {
+      "value": "NVA",
+      "vi": "đi lại, rời vị trí"
+    },
+    "search": {
+      "value": "NVA",
+      "vi": "tìm kiếm, lựa chọn"
+    },
+    "rework": {
+      "value": "NVA",
+      "vi": "làm lại, sửa lỗi"
+    },
+    "unnecessary": {
+      "value": "NVA",
+      "vi": "động tác thừa, đánh rơi, lúng túng"
+    },
+    "other": {
+      "value": "NNVA",
+      "vi": "khác (cần Opus rà)",
+      "ambiguous": true
+    }
   },
   "hmh": {
     "_doc": "equipment x lane -> Hand / Machine / HoM",
-    "operator": {"none": "Hand", "hand_tool": "Hand", "power_tool": "HoM", "machine": "HoM"},
-    "machine":  {"none": "Machine", "hand_tool": "Machine", "power_tool": "Machine", "machine": "Machine"}
+    "operator": {
+      "none": "Hand",
+      "hand_tool": "Hand",
+      "power_tool": "HoM",
+      "machine": "HoM"
+    },
+    "machine": {
+      "none": "Machine",
+      "hand_tool": "Machine",
+      "power_tool": "Machine",
+      "machine": "Machine"
+    },
+    "wait_on_machine": {
+      "_doc": "action_type=wait ở lane operator: người đứng chờ máy/thiết bị test chạy, không chạm -> Machine",
+      "machine": "Machine",
+      "power_tool": "Machine"
+    }
   },
   "nc_threshold": 0.5
 }

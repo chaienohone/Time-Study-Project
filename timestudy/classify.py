@@ -21,8 +21,11 @@ def va_class(action_type: str, rules: dict | None = None) -> tuple[str, bool]:
     return a["value"], bool(a.get("ambiguous"))
 
 
-def hmh_class(equipment: str, lane: str, rules: dict | None = None) -> str:
+def hmh_class(equipment: str, lane: str, rules: dict | None = None, action_type: str | None = None) -> str:
     rules = rules or load_rules()
+    wom = rules["hmh"].get("wait_on_machine", {})
+    if action_type == "wait" and lane == "operator" and equipment in wom and equipment != "_doc":
+        return wom[equipment]  # người chờ máy chạy, không chạm máy
     return rules["hmh"][lane][equipment]
 
 
@@ -64,7 +67,7 @@ def build_rows(elements: list[dict], occurrences: list[dict], rules: dict | None
             "end": round(o["end"], 3),
             "duration": duration(o["start"], o["end"]),
             "va": va,
-            "hmh": hmh_class(e["equipment"], lane, rules),
+            "hmh": hmh_class(e["equipment"], lane, rules, e.get("action_type")),
             "nc": "NC" if nc[e["id"]] else "Cyclic",
             "lane": lane,
             "ambiguous": amb,

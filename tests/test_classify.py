@@ -22,6 +22,8 @@ def test_hmh_mapping():
     assert hmh_class("power_tool", "operator") == "HoM"
     assert hmh_class("machine", "operator") == "HoM"
     assert hmh_class("machine", "machine") == "Machine"
+    assert hmh_class("machine", "operator", action_type="wait") == "Machine"
+    assert hmh_class("none", "operator", action_type="wait") == "Hand"
 
 
 def _occ(el, cyc, s, e, partial=False):
