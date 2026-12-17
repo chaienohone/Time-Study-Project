@@ -64,3 +64,8 @@ Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm
 - Usage: khoảng 4% hạn mức phiên 5 giờ cho 1 video (gói Pro, agent dự phòng). Tức khoảng 25 video mỗi phiên 5 giờ; % tuần chưa đo.
 - Nhận xét: mốc lượng tử hóa khoảng 0.5 s (A1 ước lượng trên ảnh 2 fps, refine off), đúng như phương án a. Pose chỉ bắt được 42% frame ở góc quay này.
 - Sửa: thao tác `wait` khi người đứng chờ máy/thiết bị test chạy được xếp Machine (trước đó ra Hand). Quy tắc `hmh.wait_on_machine` trong rules.json, cập nhật prompt ts-segmenter, thêm test.
+
+### 2026-12-17: chạy thử lại video 9 với --force (agent ts-segmenter thật)
+- ts-segmenter (Opus) nạp được ở phiên cloud: 31.3k token, 46 s. Prep 1 phút 37 giây CPU.
+- So với lần chạy trước của cùng video: số chu kỳ (5) và số thao tác (7) giống; tên thao tác khác chữ; thời gian lệch phần lớn ≤ 0.5 s, có ô lệch tới 1.9 s (E1 chu kỳ 5). E5 lần trước là "Dán băng keo đóng hộp", lần này là "Lấy phụ kiện bỏ vào hộp".
+- Kết luận: AI chạy lại KHÔNG cho kết quả giống hệt. Tính nhất quán chỉ được bảo đảm nhờ cache theo SHA-256 (results/<id>/). Mất thư mục results/ hoặc dùng --force là ra kết quả khác. Ghi vào SPEC như một giới hạn.

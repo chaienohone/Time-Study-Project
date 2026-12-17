@@ -129,3 +129,7 @@ Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study 
 **Đề xuất làm lại → người dùng đã chọn (a) ngày 2026-12-17:**
 - (a) Đổi tiêu chí thành: "mốc tất định theo frame, lặp lại 0.000 s; độ lệch so với chuyên gia ≤ 0.3 s". Bản hiện tại đáp ứng tiêu chí này.
 - (b) Giữ ±0.05 s và tăng chi phí: A2 dùng Opus + ảnh lớn hơn (khoảng 3–4× token A2), kèm quy ước mốc là sự kiện vật lý rõ (chạm/nhả vật). Cần người dùng cung cấp 1 video có bấm giờ tay theo quy ước đó để kiểm chứng.
+
+
+## 11. Giới hạn đã kiểm chứng (2026-12-17)
+- Tính nhất quán dựa trên cache: cùng file video (cùng SHA-256) luôn trả lại đúng kết quả đã lưu trong `results/<id>/`. Bản thân AI chạy lại (`--force`, hoặc máy khác không có `results/`) cho tên thao tác và mốc khác: cùng số chu kỳ/thao tác, mốc lệch phần lớn ≤ 0.5 s, có ô tới khoảng 1.9 s. Vì vậy **không được xóa thư mục `results/`**, và muốn dùng trên máy khác thì chép cả thư mục này theo.
