@@ -27,14 +27,15 @@ Claude tự chạy hết các bước. File kết quả nằm ở `output\TimeSt
 |---|---|---|
 | Đọc video, tự xoay, theo dõi tay (MediaPipe), tạo ảnh ghép + biểu đồ chuyển động | Python trên máy | 0 |
 | Chia chu kỳ / thao tác, đặt tên tiếng Việt, chọn loại động tác | Subagent **Opus** (`ts-segmenter`), xem 4–6 ảnh/phút video | ~ 6–9k token ảnh |
-| Chọn frame chuyển chính xác | Subagent **Sonnet** (`ts-refiner`), xem ảnh ghép tinh 15 fps | ~ 2k token/4 mốc |
+| Chọn frame chính xác (**tắt mặc định**) | Subagent `ts-refiner` (sonnet/opus, `config/settings.json`) | 0 khi tắt |
 | VA/NNVA/NVA, Hand/Machine/HoM, NC | Bảng quy tắc cố định `config/rules.json` (tất định) | 0 |
 | Rà tên/phân loại | Phiên chính, chỉ đọc bảng chữ | < 1k |
 
-## Độ chính xác: đọc trước khi dùng
-- Mốc được đo theo **frame thật** của video, độ phân giải 0.033 s.
-- Tuy vậy, kiểm thử trên video mẫu S6 cho thấy mốc chuyển thao tác lệch **0.13–0.33 s** so với mốc tôi tự soi từng frame. Mục tiêu ±0.05 s **chưa đạt**. Chi tiết ở `SPEC.md` §10 và `PLAN.md`.
-- Phân chia chu kỳ/thao tác do AI đánh giá. Nên xem nhanh kết quả trước khi dùng cho quyết định quan trọng.
+## Độ chính xác (phương án a, chốt ngày 2026-12-17)
+- Mốc ghi theo **frame thật** của video, nên chạy lại cùng video luôn ra cùng kết quả.
+- Mục tiêu lệch so với mốc chuyên gia là ≤ 0.3 s. Kiểm thử trên S6 cho mức lệch 0.13–0.33 s.
+- Muốn chính xác hơn (tốn khoảng 3 lần token): đổi `config/settings.json` sang `"refine": "opus"`.
+- Chia chu kỳ/thao tác do AI (Opus) đánh giá. Nên xem nhanh kết quả trước khi dùng cho quyết định quan trọng.
 
 ## Lệnh thủ công (khi cần)
 ```

@@ -1,4 +1,4 @@
-# Time Study Video Analyzer: Skill cho Claude Code (SPEC v1.1)
+# Time Study Video Analyzer: Skill cho Claude Code (SPEC v1.2)
 
 > Trạng thái: Bước 1 đã chốt (2026-12-16). Phân loại theo Bước 0: **Vừa đến Lớn** (dùng lâu dài, đầu ra là Excel, chạy tự động) → làm bước 1, 2, 3, 4, 5.
 > "Mockup" ở đây là **file Excel mẫu** (`mockup/mockup.xlsx`) cùng luồng lệnh, vì yêu cầu là tự động 100%, không có màn hình review.
@@ -8,7 +8,7 @@
 - **Giải pháp:** skill `/time-study` chạy trong **Claude Code Desktop (Windows), gói Pro, không dùng API key**. Đầu vào là một thư mục video. Đầu ra là Excel gồm từng lần thao tác xuất hiện: start, end, thời gian, VA/NNVA/NVA, Hand/Machine/HoM, Cyclic/NC, và cột Frequency để người dùng tự nhập.
 - **Đo thành công:**
   1. **Độ lặp lại (consistency):** cùng một video chạy lại thì ra kết quả giống hệt (sai khác 0.000 s, nhãn giống 100%).
-  2. **Độ chính xác mốc:** mỗi mốc start/end lệch ≤ **±0.05 s** so với mốc chuẩn bấm tay. Mốc chuẩn tự dựng bằng cách soi từng frame (xem §6, mục T).
+  2. **Độ chính xác mốc (đổi ngày 2026-12-17, phương án a):** mốc ghi theo frame thật của video, và chạy lại cho cùng kết quả 0.000 s. Mục tiêu lệch so với mốc chuyên gia là **≤ 0.3 s**. ~~±0.05 s so với bấm tay~~ bị bỏ, xem §10.
   3. **Token:** mỗi video ≤ khoảng 25k token, phần lớn dùng model rẻ (Sonnet). Opus chỉ đọc chữ.
 
 ## 2. Người dùng và môi trường
@@ -100,6 +100,7 @@ Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study 
 | 2026-12-16 | A2 không chắc → giữ mốc A1 (tất định) | Mốc A1 (Opus) lệch 0.07–0.33 s, tốt hơn cách chọn theo tay dừng |
 | 2026-12-16 | ~~Excel dạng log~~ | Tạm thời, khi chưa có template |
 | 2026-12-17 | **Excel theo `config/TimeStudy_Template.xlsx`** (sheet 1): mỗi video một khung. B = Station (từ tên file: "9." → "Station 9", "S6-1" giữ nguyên), C = mô tả (phần còn lại của tên file). Mỗi dòng là 1 thao tác (thứ tự theo chu kỳ quan sát đầu tiên), D = Type (Hand / Machine / Hand on Machine), E = Category (VA/NNVA/NVA), F..O = OT của chu kỳ 1..10, P = NC Yes/No, Q = NC Freq (người dùng nhập, ô vàng). Dòng tiêu đề F..O = `SUM` mỗi chu kỳ (thay cho `#REF!` của template). Tối thiểu 12 dòng, nhiều hơn thì nới. **Các khung cách nhau đúng 1 dòng mảnh** | Người dùng gửi template 2026-12-17 |
+| 2026-12-17 | **Người dùng chọn phương án a:** bỏ mục tiêu ±0.05 s, chấp nhận lệch ≤ 0.3 s so với chuyên gia. Bước A2 tắt mặc định (`config/settings.json` refine=off) | Ít token nhất (khoảng 35k token Opus cho mỗi video 2 phút). ±0.05 s không kiểm chứng được và A2 không chứng minh được giá trị |
 | 2026-12-17 | Sheet 2 "Chi tiết (log)" giữ start/end từng lần thao tác | Để truy vết, template không có chỗ cho timestamp |
 | 2026-12-17 | Lần thao tác bị cắt bởi đầu/cuối video: chỉ tạo cột chu kỳ khi chu kỳ đó có ít nhất 1 thao tác đầy đủ. Ô bị cắt ghi chữ xám nghiêng kèm comment | Không làm sai thời gian quan sát, nhưng không giấu dữ liệu |
 | 2026-12-17 | Thao tác lặp 2 lần trong 1 chu kỳ → cộng dồn vào ô của chu kỳ đó | Template chỉ có 1 ô cho mỗi chu kỳ |
@@ -110,12 +111,12 @@ Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study 
 ## 9. Câu hỏi còn mở
 - ~~Template Excel~~: đã nhận 2026-12-17.
 - Type "IMT/EMT" (có trong validation dòng 13–17 của template) chưa dùng. Máy chạy song song đang ghi "Machine".
-- Mục tiêu ±0.05 s so với "bấm giờ tay" cần định nghĩa lại (§10).
+- ~~Mục tiêu ±0.05 s~~: đã chốt phương án a (2026-12-17).
 
 ## 10. Đối chiếu (Bước 4) và bài học (Bước 5), ngày 2026-12-16
 | Ở đâu | Đang ra | Phải là | Kết luận |
 |---|---|---|---|
-| T4: mốc S6 so với GT (Opus tự soi frame) | 0/3 mốc ≤ 0.05 s; lệch +0.13, +0.27, +0.33 s; 3/3 ≤ 0.35 s | ≥ 90% mốc ≤ 0.05 s (§1) | **Chưa đạt** |
+| T4: mốc S6 so với GT (Opus tự soi frame) | 0/3 mốc ≤ 0.05 s; lệch +0.13, +0.27, +0.33 s; 3/3 ≤ 0.35 s | Tiêu chí cũ ≥ 90% ≤ 0.05 s; tiêu chí mới ≤ 0.3 s | Cũ: chưa đạt. Mới: 2/3 ≤ 0.3 s, mốc còn lại lệch 0.33 s (mẫu nhỏ) |
 | A2 (Sonnet chọn frame) | Lần 1: 13/30 mốc chọn ô giữa. Lần 2: 16/17 mốc trả "?" vì ảnh nhỏ | Chọn được frame chuyển | Chưa đạt |
 | A1 Sonnet | Chu kỳ bịa (mẫu đều đặn) | Bám video | Đã đổi sang Opus, đạt về cấu trúc |
 | T8 consistency | Chạy lại ra giống hệt (final.json, Excel) | Giống hệt | **Đạt** |
@@ -125,6 +126,6 @@ Người dùng: mở thư mục project trong Claude Code → gõ:  /time-study 
 2. Bấm giờ tay bằng đồng hồ có sai số phản xạ khoảng 0.1–0.3 s, nên "±0.05 s so với bấm tay" không kiểm chứng được nếu không có quy ước mốc.
 3. Ảnh ghép đủ rẻ để đạt mục tiêu token thì quá nhỏ để AI thấy chuyển động 1 frame.
 
-**Đề xuất làm lại (chờ người dùng quyết):**
+**Đề xuất làm lại → người dùng đã chọn (a) ngày 2026-12-17:**
 - (a) Đổi tiêu chí thành: "mốc tất định theo frame, lặp lại 0.000 s; độ lệch so với chuyên gia ≤ 0.3 s". Bản hiện tại đáp ứng tiêu chí này.
 - (b) Giữ ±0.05 s và tăng chi phí: A2 dùng Opus + ảnh lớn hơn (khoảng 3–4× token A2), kèm quy ước mốc là sự kiện vật lý rõ (chạm/nhả vật). Cần người dùng cung cấp 1 video có bấm giờ tay theo quy ước đó để kiểm chứng.

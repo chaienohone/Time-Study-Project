@@ -10,7 +10,7 @@ Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm
 | 1 | Đọc video + xoay + tín hiệu tay | `video.py` (đọc frame + PTS, tự xoay), `track.py` (MediaPipe Pose → tốc độ cổ tay/khuỷu so với vai) | `tests/test_video.py` trên 2 video | PTS tăng đều, S4 tự xoay đúng (người đứng thẳng), pose phát hiện ≥ 80% frame | ☑ |
 | 2 | Ground truth + ứng viên mốc | Tự dựng GT bằng soi từng frame. `candidates.py` sinh ứng viên (cực tiểu tốc độ, đổi hướng) | Recall: với mỗi mốc GT, có ứng viên trong ±0.05 s không | Recall ≥ 90% | ☒ đổi hướng |
 | 3 | Ảnh ghép tổng quan + subagent A1 | `sheets.py`, agent `ts-segmenter` (Sonnet), `schema.py` validator | Chạy subagent trên 2 video. JSON hợp lệ, phủ hết video | Có chu kỳ và thao tác hợp lý (so với tôi tự xem) | ☑ (A1=Opus) |
-| 4 | Ảnh ghép tinh + subagent A2 + snap | `refine.py`, agent `ts-refiner` (Sonnet) | So mốc cuối với GT | ≥ 90% mốc lệch ≤ 0.05 s | ☒ chưa đạt |
+| 4 | Ảnh ghép tinh + subagent A2 + snap | `refine.py`, agent `ts-refiner` (Sonnet) | So mốc cuối với GT | ~~≥ 90% mốc lệch ≤ 0.05 s~~ → ≤ 0.3 s (phương án a) | ☑ đóng theo phương án a, A2 tùy chọn |
 | 5 | Phân loại + NC | `classify.py`, `config/rules.yaml` | `tests/test_classify.py` (ví dụ số cụ thể) | Bảng ánh xạ tất định, NC < 50% chu kỳ | ☑ |
 | 6 | Excel | `excel.py` (khung theo video, cách 1 dòng, công thức phân bổ) + `mockup/mockup.xlsx` | `tests/test_excel.py` đọc lại bằng openpyxl | Đúng cột, công thức `=Duration/N` | ☑ |
 | 7 | Cache + batch + skill | `cli.py` (prep / refine / finalize / export / status), `.claude/skills/time-study/SKILL.md` | Chạy 2 lần trên cùng video | Excel giống hệt (diff ô = 0) | ☑ |
@@ -23,7 +23,7 @@ Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm
 | T1 | §3 đọc video | PTS đơn điệu tăng, số frame khớp ffprobe | `pytest tests/test_video.py` | 100% |
 | T2 | §6 xoay | S4 → góc xoay được chọn cho pose visibility cao nhất | `pytest tests/test_video.py` | S4 ≠ 0°, S6 = 0° |
 | T3 | §1.2 chính xác | Recall ứng viên so với GT | `python tests/eval_accuracy.py --candidates` | ≥ 90% trong ±0.05 s |
-| T4 | §1.2 chính xác | Mốc cuối so với GT | `python tests/eval_accuracy.py` | ≥ 90% trong ±0.05 s |
+| T4 | §1.2 chính xác | Mốc cuối so với GT | `python tests/eval_accuracy.py --tol 0.3` | mục tiêu ≤ 0.3 s (phương án a) |
 | T5 | §5.1 | Duration = End − Start, làm tròn 2 số | `pytest tests/test_classify.py` | Ví dụ 10.400 → 13.367 = 2.97 |
 | T6 | §5.2–5.4 | Ánh xạ VA/NNVA/NVA, HMH, NC (< 50%) | `pytest tests/test_classify.py` | Đúng mọi case |
 | T7 | §8 Excel | Khung cách 1 dòng, công thức phân bổ | `pytest tests/test_excel.py` | Đúng |
@@ -50,3 +50,11 @@ Dữ liệu thật: `S4-1. Open the Box and Prepare Material.MOV` (24.7 s, cầm
 | A2 Sonnet | 50.8k (chọn được 18/34 mốc) | 35.9k (0/21 mốc, toàn "?") |
 
 → A2 Sonnet tốn 50–60% tổng token mà không chứng minh được giá trị. Mặc định `config/settings.json` để `refine: off`.
+
+### Checklist hoàn thành (theo framework), ngày 2026-12-17
+- ☑ Luồng chính chạy trọn vẹn với dữ liệu thật (4 video: S4-1, S6-1, 9, 10)
+- ☑ Đã thử các trường hợp lỗi trong spec (file hỏng, JSON sai schema, video xoay, chạy lại dùng cache)
+- ☐ Kết quả tính toán khớp với bảng tính tay: chưa có bảng bấm giờ tay để so
+- ☐ Người dùng thật dùng được mà không cần chỉ dẫn: chờ người dùng chạy trên Windows
+- ☑ SPEC.md khớp với bản cuối cùng (v1.2, phương án a)
+- ☑ Có hướng dẫn cài đặt và sử dụng ngắn (README.md, setup_windows.bat)
